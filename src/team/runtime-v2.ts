@@ -19,21 +19,17 @@
 import { execFile } from 'child_process';
 import { join, resolve } from 'path';
 import { existsSync } from 'fs';
-import { mkdir, rm, readdir, readFile, writeFile } from 'fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'fs/promises';
 import { performance } from 'perf_hooks';
 import { TeamPaths, absPath, teamStateRoot } from './state-paths.js';
 import {
   readTeamConfig,
-  readTeamManifest,
   readWorkerStatus,
   readWorkerHeartbeat,
   readMonitorSnapshot,
   writeMonitorSnapshot,
-  readTeamPhaseState,
-  writeTeamPhaseState,
   writeShutdownRequest,
   readShutdownAck,
-  writeWorkerIdentity,
   writeWorkerInbox,
   listTasksFromFiles,
   saveTeamConfig,
@@ -43,15 +39,10 @@ import { appendTeamEvent, emitMonitorDerivedEvents } from './events.js';
 import { inferPhase } from './phase-controller.js';
 import type {
   TeamConfig,
-  TeamManifestV2,
-  TeamPolicy,
   TeamTask,
-  TeamMonitorSnapshotState,
-  TeamPhaseState,
   WorkerInfo,
   WorkerStatus,
   WorkerHeartbeat,
-  ShutdownAck,
 } from './types.js';
 import type { TeamPhase } from './phase-controller.js';
 import { validateTeamName } from './team-name.js';
@@ -402,7 +393,6 @@ async function spawnV2Worker(opts: SpawnV2WorkerOptions): Promise<SpawnV2WorkerR
   const instruction = buildV2TaskInstruction(
     opts.teamName, opts.workerName, opts.task, opts.taskId,
   );
-  const relInboxPath = `.omc/state/team/${opts.teamName}/workers/${opts.workerName}/inbox.md`;
   const inboxTriggerMessage = generateTriggerMessage(opts.teamName, opts.workerName);
   if (usePromptMode) {
     await composeInitialInbox(opts.teamName, opts.workerName, instruction, opts.cwd);

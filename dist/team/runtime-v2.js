@@ -203,7 +203,6 @@ async function spawnV2Worker(opts) {
     const usePromptMode = isPromptModeAgent(opts.agentType);
     // Build v2 task instruction (CLI API, NO done.json)
     const instruction = buildV2TaskInstruction(opts.teamName, opts.workerName, opts.task, opts.taskId);
-    const relInboxPath = `.omc/state/team/${opts.teamName}/workers/${opts.workerName}/inbox.md`;
     const inboxTriggerMessage = generateTriggerMessage(opts.teamName, opts.workerName);
     if (usePromptMode) {
         await composeInitialInbox(opts.teamName, opts.workerName, instruction, opts.cwd);
